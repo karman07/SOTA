@@ -1,0 +1,65 @@
+{
+    'model_name': 'NN_results/improved_v1',
+    'data': {
+        'get_points': False,
+        'class_as_6pt': False,
+        'batch_size': 4,
+        'net_hw': ( 768, 768, ),
+        'rect_margin': 0.3,
+        'max_std': 0.1,
+        'train_list_file_names': [ 'DSBI/data/train_li2.txt', 'AngelinaDataset/train_books.txt', ( 'AngelinaDataset/train_handwritten.txt', 2, ), ],
+        'val_list_file_names': {
+            'val_dsbi': [ 'DSBI/data/val_li2.txt', ],
+            'val_angelina': [ 'AngelinaDataset/val_books.txt', ],
+            'test': [ 'DSBI/data/test_li2.txt', ],
+        },
+    },
+    'augmentation': {
+        'img_width_range': ( 512, 1536, ),
+        'stretch_limit': 0.15,
+        'rotate_limit': 7,
+        'Perspective': True,
+        'RandomShadow': True,
+        'GaussNoise': True,
+        'blur_limit': 5,
+        'RandomBrightnessContrast': True,
+        'JpegCompression': True,
+        'HorizontalFlip': True,
+    },
+    'model': 'retina',
+    'model_params': {
+        'num_fpn_layers': 5,
+        'encoder_params': {
+            'anchor_areas': [ 467.5, ],
+            'aspect_ratios': [ 0.62, ],
+            'scale_ratios': [ 0.75, 1.0, 1.25, ],
+            'iuo_fit_thr': 0,
+            'iuo_nofit_thr': 0,
+        },
+        'loss_params': {
+            'class_loss_scale': 1,
+        },
+    },
+    'optim': 'torch.optim.Adam',
+    'optim_params': {
+        'lr': 0.0001,
+        'weight_decay': 0.0001,
+    },
+    'lr_finder': {
+        'iters_num': 200,
+        'log_lr_start': -5,
+        'log_lr_end': -1,
+    },
+    'lr_scheduler': {
+        'type': 'clr',
+    },
+    'clr': {
+        'warmup_iters': 1605,
+        'min_lr': 5e-06,
+        'max_lr': 0.0002,
+        'period_iters': 42800,
+        'scale_max_lr': 0.95,
+        'scale_min_lr': 0.95,
+    },
+}
+hash: e2ad49

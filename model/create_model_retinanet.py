@@ -57,7 +57,7 @@ def create_model_retinanet(params, device):
 
         h, w = tuple(params.data.net_hw)
         num_imgs = len(batch)
-        inputs = torch.zeros(num_imgs, 3, h, w).to(imgs[0])
+        inputs = torch.zeros(num_imgs, 3, h, w).to(device)
 
         loc_targets = []
         cls_targets = []

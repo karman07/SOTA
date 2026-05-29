@@ -48,16 +48,38 @@ for k,v in val_loaders.items():
 
 ctx.optimizer = eval(params.optim)(model.parameters(), **params.optim_params)
 
+class _CachedLossMetric(ignite.metrics.Metric):
+    """Reads a pre-computed scalar from the loss dict; ignite 0.5+ compatible."""
+    def __init__(self, metric_fn, batch_size_fn):
+        self._metric_fn = metric_fn
+        self._batch_size_fn = batch_size_fn
+        super().__init__(output_transform=lambda x: x, skip_unrolling=True)
+
+    def reset(self):
+        self._sum = 0.0
+        self._n = 0
+
+    def update(self, output):
+        y_pred, y = output
+        bs = self._batch_size_fn(y)
+        val = self._metric_fn(y_pred, y)
+        self._sum += val.item() * bs
+        self._n += bs
+
+    def compute(self):
+        return self._sum / self._n if self._n > 0 else 0.0
+
+
 metrics = OrderedDict({
-    'loss': ignite.metrics.Loss(loss.metric('loss'), batch_size=lambda y: params.data.batch_size), # loss calc already called when train
-    'loc': ignite.metrics.Loss(loss.metric('loc'), batch_size=lambda y: params.data.batch_size),
-    'cls': ignite.metrics.Loss(loss.metric('cls'), batch_size=lambda y: params.data.batch_size),
+    'loss': _CachedLossMetric(loss.metric('loss'), batch_size_fn=lambda y: params.data.batch_size),
+    'loc':  _CachedLossMetric(loss.metric('loc'),  batch_size_fn=lambda y: params.data.batch_size),
+    'cls':  _CachedLossMetric(loss.metric('cls'),  batch_size_fn=lambda y: params.data.batch_size),
 })
 
 eval_metrics = OrderedDict({
-    'loss': ignite.metrics.Loss(loss, batch_size=lambda y: params.data.batch_size), # loss calc must be called when eval
-    'loc': ignite.metrics.Loss(loss.metric('loc'), batch_size=lambda y: params.data.batch_size),
-    'cls': ignite.metrics.Loss(loss.metric('cls'), batch_size=lambda y: params.data.batch_size),
+    'loss': _CachedLossMetric(loss,               batch_size_fn=lambda y: params.data.batch_size),
+    'loc':  _CachedLossMetric(loss.metric('loc'), batch_size_fn=lambda y: params.data.batch_size),
+    'cls':  _CachedLossMetric(loss.metric('cls'), batch_size_fn=lambda y: params.data.batch_size),
 })
 
 target_metric = 'train:loss'

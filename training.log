@@ -1,0 +1,30 @@
+/Users/karmansingh/Desktop/work/pradhan/hack/data_utils/data.py:50: UserWarning: Argument(s) 'always_apply' are not valid for transform PadIfNeeded
+  augs_list.append(albumentations.PadIfNeeded(min_height=params.data.net_hw[0], min_width=params.data.net_hw[1],
+/Users/karmansingh/Desktop/work/pradhan/hack/data_utils/data.py:53: UserWarning: Argument(s) 'always_apply' are not valid for transform RandomCrop
+  augs_list.append(albumentations.RandomCrop(height=params.data.net_hw[0], width=params.data.net_hw[1], always_apply=True))
+/Users/karmansingh/Desktop/work/pradhan/hack/data_utils/data.py:55: UserWarning: Argument(s) 'always_apply' are not valid for transform Rotate
+  augs_list.append(T.Rotate(limit=params.augmentation.rotate_limit, border_mode=cv2.BORDER_CONSTANT, always_apply=True))
+/Users/karmansingh/Desktop/work/pradhan/hack/pytorch_retinanet/fpn.py:98: UserWarning: `nn.functional.upsample` is deprecated. Use `nn.functional.interpolate` instead.
+  return F.upsample(x, size=(H,W), mode='bilinear', align_corners=False) + y
+/opt/homebrew/lib/python3.14/site-packages/torch/nn/functional.py:3700: UserWarning: size_average and reduce args will be deprecated, please use reduction='sum' instead.
+  reduction = _Reduction.legacy_get_string(size_average, reduce)
+/opt/homebrew/lib/python3.14/site-packages/torch/nn/_reduction.py:60: UserWarning: size_average and reduce args will be deprecated, please use reduction='sum' instead.
+  return get_enum(legacy_get_string(size_average, reduce, emit_warning))
+2026-05-29 07:47:27.647 Python[18089:9106988] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_27-3455276836‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.
+2026-05-29 07:47:27.717 Python[18089:9107145] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_27-3664342804‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.
+2026-05-29 07:47:30.997 Python[18089:9106988] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_30-813421537‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.
+2026-05-29 07:47:31.057 Python[18089:9107145] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_31-3808051584‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.
+2026-05-29 07:47:33.180 Python[18089:9106988] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_33-32272076‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.
+2026-05-29 07:47:33.996 Python[18089:9106988] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_33-241937374‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.
+2026-05-29 07:47:34.056 Python[18089:9107145] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_34-3345796885‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.
+2026-05-29 07:47:36.863 Python[18089:9106988] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_36-2569304750‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.
+2026-05-29 07:47:36.890 Python[18089:9106988] Error creating directory 
+ The volume ‚ÄúMacintosh HD‚Äù is out of space. You can‚Äôt save the file ‚Äúmpsgraph-18089-2026-05-29_07_47_36-2603601069‚Äù because the volume ‚ÄúMacintosh HD‚Äù is out of space.

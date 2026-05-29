@@ -10,8 +10,8 @@ import json
 import PIL
 import numpy as np
 import albumentations
-import albumentations.augmentations.transforms as T
-import albumentations.augmentations.functional as albu_f
+import albumentations as T
+import albumentations.augmentations.geometric.functional as albu_f
 import torch
 import torchvision.transforms.functional as F
 import cv2
@@ -61,12 +61,17 @@ def common_aug(mode, params):
             augs_list.append(T.Blur(blur_limit=params.augmentation.get('blur_limit', 4)))
         if params.augmentation.get('RandomBrightnessContrast', True):
             augs_list.append(T.RandomBrightnessContrast())
-        #augs_list.append(T.MotionBlur())
         if params.augmentation.get('JpegCompression', True):
-            augs_list.append(T.JpegCompression(quality_lower=30, quality_upper=100))
-        #augs_list.append(T.VerticalFlip())
+            augs_list.append(T.ImageCompression(quality_range=(30, 100)))
         if params.augmentation.get('HorizontalFlip', True):
             augs_list.append(T.HorizontalFlip())
+        # New augmentations for real-world robustness
+        if params.augmentation.get('Perspective', False):
+            augs_list.append(T.Perspective(scale=(0.03, 0.08), p=0.4))
+        if params.augmentation.get('RandomShadow', False):
+            augs_list.append(T.RandomShadow(p=0.3))
+        if params.augmentation.get('GaussNoise', False):
+            augs_list.append(T.GaussNoise(p=0.3))
 
     return albumentations.ReplayCompose(augs_list, p=1., bbox_params = {'format':'albumentations', 'min_visibility':0.5})
 
@@ -100,9 +105,15 @@ class ImagePreprocessor:
                     aug_bboxes = [rect_hflip(b) for b in aug_bboxes]
         return aug_img, aug_bboxes
 
+    @staticmethod
+    def _to_tuple(val, bias=0):
+        if isinstance(val, (list, tuple)):
+            return tuple(val)
+        return (val + bias, val + bias)
+
     def random_resize_and_stretch(self, img, new_width_range, stretch_limit = 0):
-        new_width_range = T.to_tuple(new_width_range)
-        stretch_limit = T.to_tuple(stretch_limit, bias=1)
+        new_width_range = self._to_tuple(new_width_range)
+        stretch_limit = self._to_tuple(stretch_limit, bias=1)
         new_sz = int(random.uniform(new_width_range[0], new_width_range[1]))
         stretch = random.uniform(stretch_limit[0], stretch_limit[1])
 
@@ -111,7 +122,7 @@ class ImagePreprocessor:
         new_width = ((new_width+31)//32)*32
         new_height = int(img.shape[0]*stretch*new_sz/img_max_sz)
         new_height = ((new_height+31)//32)*32
-        return albu_f.resize(img, height=new_height, width=new_width, interpolation=cv2.INTER_LINEAR)
+        return albu_f.resize(img, target_shape=(new_height, new_width), interpolation=cv2.INTER_LINEAR)
 
     def to_normalized_tensor(self, img, device='cpu'):
         '''
@@ -331,22 +342,26 @@ def read_LabelMe_annotation(label_filename, get_points):
     '''
     if get_points:
         raise NotImplementedError("read_annotation get_point mode not implemented for LabelMe annotation")
-    with open(label_filename, 'r', encoding='cp1251') as opened_json:
-        loaded = json.load(opened_json)
+    for enc in ('utf-8', 'cp1251'):
+        try:
+            with open(label_filename, 'r', encoding=enc) as opened_json:
+                loaded = json.load(opened_json)
+            break
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            continue
     convert_x = limiting_scaler(loaded["imageWidth"], 1.0)
     convert_y = limiting_scaler(loaded["imageHeight"], 1.0)
-    rects = [(convert_x(min(xvals)),
-              convert_y(min(yvals)),
-              convert_x(max(xvals)),
-              convert_y(max(yvals)),
-              lt.human_label_to_int(label),
-              ) for label, xvals, yvals in
-                    ((shape["label"],
-                      [coords[0] for coords in shape["points"]],
-                      [coords[1] for coords in shape["points"]]
-                     ) for shape in loaded["shapes"]
-                    )
-            ]
+    rects = []
+    for shape in loaded["shapes"]:
+        label = shape["label"]
+        xvals = [coords[0] for coords in shape["points"]]
+        yvals = [coords[1] for coords in shape["points"]]
+        try:
+            int_label = lt.human_label_to_int(label)
+        except (ValueError, KeyError):
+            continue
+        rects.append((convert_x(min(xvals)), convert_y(min(yvals)),
+                      convert_x(max(xvals)), convert_y(max(yvals)), int_label))
     return rects
 
 
